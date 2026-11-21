@@ -195,7 +195,7 @@ func TestResolveNFServiceURIHTTPSNeverUsesBareIP(t *testing.T) {
 	}
 }
 
-func TestResolveNFServiceURILegacyAbsolutePrefix(t *testing.T) {
+func TestResolveNFServiceURIRejectsAbsoluteAPIPrefix(t *testing.T) {
 	profile := &models.Nrf_NFDisc_NFProfile{NfServices: []models.Nrf_NFDisc_NFService{
 		registered(models.Nrf_NFDisc_NFService{
 			Scheme:      models.UriScheme_HTTP,
@@ -204,13 +204,8 @@ func TestResolveNFServiceURILegacyAbsolutePrefix(t *testing.T) {
 		}),
 	}}
 
-	if _, err := ResolveNFServiceURI(profile, testServiceName, Options{}); err == nil {
-		t.Fatal("strict mode must reject a non-standard absolute apiPrefix")
-	}
-
-	got, err := ResolveNFServiceURI(profile, testServiceName, Options{AllowLegacyAbsoluteAPIPrefix: true})
-	if err != nil || got != "http://amf.free5gc.org:8000" {
-		t.Fatalf("legacy mode returned %q, error %v", got, err)
+	if got, err := ResolveNFServiceURI(profile, testServiceName, Options{}); err == nil {
+		t.Fatalf("absolute apiPrefix must be rejected, got %q", got)
 	}
 }
 
