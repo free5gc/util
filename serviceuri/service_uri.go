@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"math/rand"
 	"net"
-	"net/url"
 	"strconv"
 	"strings"
 
@@ -43,9 +42,6 @@ type Options struct {
 	InterPLMN bool
 	// IndirectSCP: Indirect Communication via an SCP.
 	IndirectSCP bool
-	// AllowLegacyAbsoluteAPIPrefix accepts free5GC's legacy apiPrefix that holds
-	// a full URL. Not 3GPP compliant; for backward compatibility only.
-	AllowLegacyAbsoluteAPIPrefix bool
 }
 
 // resolveService returns the API root of one NFService.
@@ -60,9 +56,6 @@ func resolveService(profile profileInfo, service serviceInfo, opts Options) (str
 		return "", fmt.Errorf("invalid NFService.scheme %q", service.Scheme)
 	}
 	prefix := service.APIPrefix
-	if strings.HasPrefix(prefix, "http://") || strings.HasPrefix(prefix, "https://") {
-		return buildLegacy(scheme, prefix, opts)
-	}
 	if err := validator.ValidateApiPrefix(prefix); err != nil {
 		return "", err
 	}
@@ -110,18 +103,6 @@ func resolveService(profile profileInfo, service serviceInfo, opts Options) (str
 		return "", ErrAddressUnavailable
 	}
 	return buildAPIRoot(scheme, addresses[rand.Intn(len(addresses))], port, prefix)
-}
-
-func buildLegacy(scheme, prefix string, opts Options) (string, error) {
-	if !opts.AllowLegacyAbsoluteAPIPrefix {
-		return "", fmt.Errorf("non-standard absolute NFService.apiPrefix %q", prefix)
-	}
-	u, err := url.Parse(prefix)
-	if err != nil || u.Scheme != scheme || u.Hostname() == "" || u.User != nil ||
-		u.RawQuery != "" || u.ForceQuery || u.Fragment != "" {
-		return "", fmt.Errorf("invalid legacy apiPrefix URL %q", prefix)
-	}
-	return strings.TrimSuffix(u.String(), "/"), nil
 }
 
 // selectFQDN applies TS 29.510 6.1.6.2.3 NOTE 1: the NFService value has

@@ -73,21 +73,13 @@ func TestResolveService(t *testing.T) {
 			want: "http://10.101.200.28:8000",
 		},
 		{
-			name: "Legacy_absolute_allowed",
+			name: "Absolute_apiPrefix_rejected",
 			service: serviceInfo{
 				Scheme:    "http",
 				APIPrefix: "http://10.101.200.18:8000",
+				Endpoints: []endpoint{{IPv4Address: "10.101.200.18", Port: 8000}},
 			},
-			opts: Options{AllowLegacyAbsoluteAPIPrefix: true},
-			want: "http://10.101.200.18:8000",
-		},
-		{
-			name: "Legacy_absolute_rejected",
-			service: serviceInfo{
-				Scheme:    "http",
-				APIPrefix: "http://10.101.200.18:8000",
-			},
-			errorPart: "non-standard",
+			errorPart: "apiPrefix",
 		},
 		{
 			name: "Bad_scheme",
@@ -274,15 +266,6 @@ func TestResolveService(t *testing.T) {
 			},
 			opts:      Options{IndirectSCP: true},
 			errorPart: "FQDN",
-		},
-		{
-			name: "Legacy_scheme_mismatch",
-			service: serviceInfo{
-				Scheme:    "https",
-				APIPrefix: "http://10.0.0.1:8000",
-			},
-			opts:      Options{AllowLegacyAbsoluteAPIPrefix: true},
-			errorPart: "invalid legacy",
 		},
 		{
 			name: "Trailing_slash_trimmed",
