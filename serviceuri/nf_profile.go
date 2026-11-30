@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math/rand"
 	"sort"
+	"strings"
 
 	"github.com/free5gc/openapi/models"
 )
@@ -61,16 +62,30 @@ func resolve(
 	if len(cands) == 0 {
 		return nil, "", fmt.Errorf("%w: %q", ErrServiceNotFound, name)
 	}
-	var lastErr error
+	var errs skippedErrors
 	for _, c := range orderCandidates(cands) {
 		uri, err := resolveService(toProfile(c.profile), toService(c.service), opts)
 		if err == nil {
 			return c.profile, uri, nil
 		}
-		lastErr = fmt.Errorf("NFService %q of NF %s: %w", name, c.profile.NfInstanceId, err)
+		errs = append(errs, fmt.Errorf("NFService %q of NF %s: %w", name, c.profile.NfInstanceId, err))
 	}
-	return nil, "", lastErr
+	return nil, "", errs
 }
+
+// skippedErrors reports why each candidate was skipped when none is usable,
+// on one line so that it fits a single log entry.
+type skippedErrors []error
+
+func (e skippedErrors) Error() string {
+	msgs := make([]string, len(e))
+	for i, err := range e {
+		msgs[i] = err.Error()
+	}
+	return strings.Join(msgs, "; ")
+}
+
+func (e skippedErrors) Unwrap() []error { return e }
 
 // matchingCandidates returns the REGISTERED NFServices named name.
 //

@@ -422,3 +422,30 @@ func TestResolveFromSearchResult(t *testing.T) {
 		}
 	})
 }
+
+// When no instance is usable, the error names every skipped NF instance.
+func TestResolveFromSearchResultListsSkippedInstances(t *testing.T) {
+	instances := []models.Nrf_NFDisc_NFProfile{
+		{NfInstanceId: "nf-a", NfServices: []models.Nrf_NFDisc_NFService{registered(models.Nrf_NFDisc_NFService{
+			Scheme:      models.UriScheme_HTTP,
+			ApiPrefix:   "http://192.0.2.1:8000",
+			IpEndPoints: []models.Nrf_NFMgmt_IpEndPoint{{Ipv4Address: "192.0.2.1", Port: 8000}},
+		})}},
+		{NfInstanceId: "nf-b", NfServices: []models.Nrf_NFDisc_NFService{registered(models.Nrf_NFDisc_NFService{
+			Scheme:      models.UriScheme_HTTPS,
+			IpEndPoints: []models.Nrf_NFMgmt_IpEndPoint{{Ipv4Address: "192.0.2.2", Port: 443}},
+		})}},
+	}
+	_, _, err := ResolveFromSearchResult(instances, testServiceName, Options{})
+	if err == nil {
+		t.Fatal("no instance is usable, an error is expected")
+	}
+	for _, want := range []string{"NF nf-a", "apiPrefix", "NF nf-b", "FQDN"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("error %q does not mention %q", err, want)
+		}
+	}
+	if strings.Contains(err.Error(), "\n") {
+		t.Errorf("error must stay on one line: %q", err)
+	}
+}
