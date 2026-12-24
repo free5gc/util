@@ -6,7 +6,7 @@ require (
 	github.com/evanphx/json-patch/v5 v5.9.0
 	github.com/free5gc/nas v1.2.4-0.20260707083822-348faf940c55
 	github.com/free5gc/ngap v1.1.4-0.20260707055048-c26215fe47ef
-	github.com/free5gc/openapi v1.3.0
+	github.com/free5gc/openapi v1.3.1-0.20261130065847-fa13ceb1ba3f
 	github.com/gin-gonic/gin v1.10.0
 	github.com/golang-jwt/jwt/v5 v5.2.2
 	github.com/mitchellh/mapstructure v1.5.0
